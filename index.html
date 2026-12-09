@@ -25,6 +25,8 @@
 
   <title>Salary Ticker 💸 | Real-Time Earnings</title>
 
+
+
   <style>
     :root {
       font-family: system-ui, Arial, sans-serif;
@@ -208,6 +210,50 @@
     [hidden] {
       display: none !important;
     }
+
+    /* Informations SMIC compactes */
+
+    .smic-details {
+        background: #16243e;
+        border: 1px solid #344766;
+        border-radius: 10px;
+        margin: 8px 0 12px;
+        font-size: 0.8rem;
+    }
+
+    .smic-details summary {
+        padding: 10px 12px;
+        cursor: pointer;
+        color: #c3cee1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .smic-details summary span {
+        color: #7ff4c4;
+        font-size: 1.1rem;
+    }
+
+    .smic-content {
+        padding: 0 12px 12px;
+        line-height: 1.5;
+    }
+
+    .smic-content p {
+        margin: 6px 0;
+    }
+
+    .smic-warning {
+        color: #f6c96b;
+        font-size: 0.75rem;
+    }
+
+    .smic-content a {
+        color: #7ff4c4;
+        text-decoration: none;
+    }
   </style>
 </head>
 
@@ -275,42 +321,50 @@
 
     <!-- INFORMATIONS SMIC -->
 
-    <div class="info" id="smicInfo" hidden>
+    <details class="smic-details" id="smicInfo" hidden>
 
-      <strong>🇫🇷 SMIC français</strong>
+      <summary>
+        🇫🇷 SMIC :
+        <span id="smicSummary"></span>
+        <span>ⓘ</span>
+      </summary>
 
-      <p>
-        Brut horaire indicatif :
-        <strong>12,51 €</strong>
-      </p>
+      <div class="smic-content">
 
-      <p>
-        Net horaire estimé :
-        <strong>9,90 €</strong>
-      </p>
+        <p>
+          💶 Brut :
+          <strong id="smicBrut"></strong>
+        </p>
 
-      <p>
-        Référence : décembre 2026.
-      </p>
+        <p>
+          💰 Net estimé :
+          <strong id="smicNet"></strong>
+        </p>
 
-      <p>
-        ⚠️ Montants communiqués par l'utilisateur,
-        non vérifiés officiellement.
-        Le net dépend de la situation individuelle.
-      </p>
+        <p>
+          📅 Référence :
+          <span id="smicDate"></span>
+        </p>
 
-      <p>
-        Vérifie les taux sur
+
+        <p class="smic-warning">
+          ⚠️ Montants indicatifs non vérifiés
+          officiellement. Le net dépend de la
+          situation individuelle.
+        </p>
+
         <a
-          href="https://www.service-public.fr/"
+          href="https://www.service-public.gouv.fr/particuliers/vosdroits/F2300"
           target="_blank"
           rel="noopener noreferrer"
         >
-          Service-Public.fr
-        </a>.
-      </p>
+          Vérifier les montants officiels ↗
+        </a>
 
-    </div>
+      </div>
+
+    </details>
+
 
     <!-- COMPTEUR -->
 
@@ -388,9 +442,29 @@
 
     const SMIC = {
       brut: 12.51,
-      net: 9.90
+      net: 9.90,
+      date: "Décembre 2026"
     };
 
+    function updateSmicDisplay() {
+
+      document.getElementById("smicSummary").textContent =
+          SMIC.brut.toFixed(2).replace(".", ",") +
+          " € brut/h · " +
+          SMIC.date;
+
+        document.getElementById("smicBrut").textContent =
+            SMIC.brut.toFixed(2) + " €/h";
+
+        document.getElementById("smicNet").textContent =
+            SMIC.net.toFixed(2) + " €/h";
+
+        document.getElementById("smicDate").textContent =
+            SMIC.date;
+
+        document.getElementById("smicSummary").textContent =
+            SMIC.brut.toFixed(2) + " € brut/h · " + SMIC.date;
+    }
     // ==========================================
     // ELEMENTS HTML
     // ==========================================
@@ -750,7 +824,8 @@
     // INITIALISATION
     // ==========================================
 
-    updateDisplay();
+  updateSmicDisplay();
+  updateDisplay();
 
   </script>
 
