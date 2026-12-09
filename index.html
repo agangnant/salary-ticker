@@ -513,7 +513,28 @@
 
     let intervalId = null;
 
-    let activeHourlyRate = 15;
+    // Salaire par défaut défini dans le HTML
+    const defaultRate = Number(hourlyRate.defaultValue);
+
+    // Récupérer le dernier salaire enregistré
+    const savedRate = localStorage.getItem("salaryTickerRate");
+
+    // Utiliser le salaire enregistré ou celui par défaut
+    let customHourlyRate =
+        savedRate !== null &&
+        savedRate.trim() !== "" &&
+        Number.isFinite(Number(savedRate)) &&
+        Number(savedRate) >= 0 &&
+        Number(savedRate) <= 100000000
+            ? Number(savedRate)
+            : defaultRate;
+
+    // Salaire utilisé par le compteur
+    let activeHourlyRate = customHourlyRate;
+
+    // Restaurer le champ HTML
+    hourlyRate.value = customHourlyRate;
+
 
     // ==========================================
     // FORMATAGE DES EUROS
@@ -640,36 +661,35 @@
 
     function updateSalaryMode() {
 
-      if (running) {
-        return;
-      }
-
-      const mode = salaryMode.value;
-
-      if (mode === "smic") {
-
-        smicInfo.hidden = false;
-
-        rateLabel.textContent =
-          "SMIC horaire (€)";
-
-        updateSmicRate();
-
-      } else {
-
-        smicInfo.hidden = true;
-
-        rateLabel.textContent =
-          "Ton salaire horaire (€)";
-
-        const value = getValidatedRate();
-
-        if (value !== null) {
-          activeHourlyRate = value;
+        if (running) {
+            return;
         }
-      }
 
-      resetTimer();
+        const mode = salaryMode.value;
+
+        if (mode === "smic") {
+
+            smicInfo.hidden = false;
+
+            rateLabel.textContent =
+                "SMIC horaire (€)";
+
+            updateSmicRate();
+
+        } else {
+
+            smicInfo.hidden = true;
+
+            rateLabel.textContent =
+                "Ton salaire horaire (€)";
+
+            // Restaurer le dernier salaire personnalisé
+            hourlyRate.value = customHourlyRate;
+
+            activeHourlyRate = customHourlyRate;
+        }
+
+        resetTimer();
     }
 
     // ==========================================
@@ -803,22 +823,36 @@
     );
 
     hourlyRate.addEventListener(
-      "input",
-      function() {
+        "input",
+        function() {
 
-        if (!running && elapsedMilliseconds === 0) {
+            if (!running) {
 
-          const rate = getValidatedRate();
+                const rate = getValidatedRate();
 
-          if (rate !== null) {
-            activeHourlyRate = rate;
-          }
+                if (rate !== null) {
 
-          updateDisplay();
+                    // Mémoriser le salaire personnalisé
+                    if (salaryMode.value === "custom") {
+
+                        customHourlyRate = rate;
+
+                        // Sauvegarde automatique dans le navigateur
+                        localStorage.setItem(
+                            "salaryTickerRate",
+                            String(rate)
+                        );
+                    }
+                    // Actualiser le compteur s'il est à zéro
+                    if (elapsedMilliseconds === 0) {
+                        activeHourlyRate = rate;
+                    }
+                }
+
+                updateDisplay();
+            }
         }
-      }
     );
-
     // ==========================================
     // INITIALISATION
     // ==========================================
