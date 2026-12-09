@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <meta name="description"
+        content="Salary Ticker : visualisez vos gains en temps réel grâce à un chronomètre de salaire.">
+
+  <title>Salary Ticker 💸 | Real-Time Earnings</title>
+
+  <style>
+    :root {
+      font-family: system-ui, Arial, sans-serif;
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: radial-gradient(
+        circle at top,
+        #22345d,
+        #0a1020 70%
+      );
+      color: #f5f7ff;
+    }
+
+    .card {
+      width: min(100%, 520px);
+      padding: clamp(20px, 5vw, 38px);
+      background: #ffffff0d;
+      border: 1px solid #ffffff26;
+      border-radius: 24px;
+      box-shadow: 0 20px 60px #0005;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.8rem;
+    }
+
+    .subtitle {
+      color: #b9c5dd;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    input,
+    select {
+      background: #101a31;
+      border: 1px solid #5b6a87;
+      border-radius: 12px;
+      color: white;
+      padding: 14px;
+      font: inherit;
+      min-width: 0;
+    }
+
+    input {
+      width: 100%;
+    }
+
+    select {
+      width: 125px;
+    }
+
+    #salaryMode {
+      width: 100%;
+    }
+
+    .amount {
+      text-align: center;
+      font-size: clamp(2.7rem, 10vw, 4.6rem);
+      font-weight: 800;
+      letter-spacing: -2px;
+      margin: 28px 0 6px;
+      color: #7ff4c4;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .timer {
+      text-align: center;
+      color: #c3cee1;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 28px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      flex: 1;
+      min-width: 100px;
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #7ff4c4;
+      outline-offset: 2px;
+    }
+
+    .start {
+      background: #7ff4c4;
+      color: #092318;
+    }
+
+    .pause {
+      background: #f6c96b;
+      color: #2b2008;
+    }
+
+    .reset {
+      background: #394967;
+      color: white;
+    }
+
+    .info {
+      background: #16243e;
+      border: 1px solid #344766;
+      border-radius: 12px;
+      padding: 14px;
+      margin: 16px 0;
+      font-size: 0.85rem;
+      color: #c3cee1;
+      line-height: 1.6;
+    }
+
+    .info a {
+      color: #7ff4c4;
+    }
+
+    .error {
+      color: #ffaaaa;
+      min-height: 1.5em;
+      margin-top: 10px;
+    }
+
+    .note {
+      color: #aebbd4;
+      font-size: 0.85rem;
+      margin-top: 24px;
+      line-height: 1.5;
+    }
+
+    .footer {
+      margin-top: 25px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: #8292b0;
+    }
+
+    .footer a {
+      color: #7ff4c4;
+      text-decoration: none;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="card">
+
+    <h1>💸 Salary Ticker</h1>
+
+    <p class="subtitle">
+      Regarde tes euros s'accumuler en temps réel.
+    </p>
+
+    <!-- MODE DE SALAIRE -->
+
+    <label for="salaryMode">
+      Mode de calcul
+    </label>
+
+    <div class="row">
+      <select id="salaryMode">
+
+        <option value="custom">
+          💶 Salaire personnalisé
+        </option>
+
+        <option value="smic">
+          🇫🇷 SMIC français
+        </option>
+
+      </select>
+    </div>
+
+    <!-- SALAIRE HORAIRE -->
+
+    <label for="hourlyRate" id="rateLabel">
+      Ton salaire horaire (€)
+    </label>
+
+    <div class="row">
+
+      <input
+        id="hourlyRate"
+        type="number"
+        min="0"
+        max="100000000"
+        step="0.01"
+        value="15"
+        inputmode="decimal"
+      >
+
+      <select id="salaryType" aria-label="Type de salaire">
+
+        <option value="net">
+          Net
+        </option>
+
+        <option value="brut">
+          Brut
+        </option>
+
+      </select>
+
+    </div>
+
+    <!-- INFORMATIONS SMIC -->
+
+    <div class="info" id="smicInfo" hidden>
+
+      <strong>🇫🇷 SMIC français</strong>
+
+      <p>
+        Brut horaire indicatif :
+        <strong>12,51 €</strong>
+      </p>
+
+      <p>
+        Net horaire estimé :
+        <strong>9,90 €</strong>
+      </p>
+
+      <p>
+        Référence : décembre 2026.
+      </p>
+
+      <p>
+        ⚠️ Montants communiqués par l'utilisateur,
+        non vérifiés officiellement.
+        Le net dépend de la situation individuelle.
+      </p>
+
+      <p>
+        Vérifie les taux sur
+        <a
+          href="https://www.service-public.fr/"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Service-Public.fr
+        </a>.
+      </p>
+
+    </div>
+
+    <!-- COMPTEUR -->
+
+    <div
+      class="amount"
+      id="earnings"
+      aria-label="Gains accumulés"
+    >
+      0,0000 €
+    </div>
+
+    <div class="timer" id="timer">
+      00:00:00 · Net
+    </div>
+
+    <!-- BOUTONS -->
+
+    <div class="actions">
+
+      <button class="start" id="startButton">
+        ▶ Démarrer
+      </button>
+
+      <button class="pause" id="pauseButton" disabled>
+        ⏸ Pause
+      </button>
+
+      <button class="reset" id="resetButton">
+        ↺ Réinitialiser
+      </button>
+
+    </div>
+
+    <p class="error" id="errorMessage" role="alert"></p>
+
+    <!-- INFORMATIONS -->
+
+    <p class="note">
+      💡 Calcul :
+      salaire horaire × temps écoulé ÷ 3 600.
+      <br><br>
+      Le compteur mesure le temps réellement écoulé,
+      même lorsque l'onglet est en arrière-plan.
+      <br><br>
+      🔒 Aucune donnée personnelle n'est envoyée.
+    </p>
+
+    <div class="footer">
+
+      Made with ❤️
+
+      <br><br>
+
+      <a
+        href="https://github.com/agangnant/salary-ticker"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        ⭐ View on GitHub
+      </a>
+
+    </div>
+
+  </main>
+
+  <script>
+    "use strict";
+
+    // ==========================================
+    // CONFIGURATION DU SMIC
+    // ==========================================
+
+    // Valeurs indicatives communiquées pour
+    // décembre 2026, non vérifiées officiellement.
+
+    const SMIC = {
+      brut: 12.51,
+      net: 9.90
+    };
+
+    // ==========================================
+    // ELEMENTS HTML
+    // ==========================================
+
+    const salaryMode =
+      document.getElementById("salaryMode");
+
+    const hourlyRate =
+      document.getElementById("hourlyRate");
+
+    const salaryType =
+      document.getElementById("salaryType");
+
+    const rateLabel =
+      document.getElementById("rateLabel");
+
+    const smicInfo =
+      document.getElementById("smicInfo");
+
+    const earningsDisplay =
+      document.getElementById("earnings");
+
+    const timerDisplay =
+      document.getElementById("timer");
+
+    const startButton =
+      document.getElementById("startButton");
+
+    const pauseButton =
+      document.getElementById("pauseButton");
+
+    const resetButton =
+      document.getElementById("resetButton");
+
+    const errorMessage =
+      document.getElementById("errorMessage");
+
+    // ==========================================
+    // VARIABLES DU CHRONOMETRE
+    // ==========================================
+
+    let elapsedMilliseconds = 0;
+
+    let startedAt = 0;
+
+    let running = false;
+
+    let intervalId = null;
+
+    let activeHourlyRate = 15;
+
+    // ==========================================
+    // FORMATAGE DES EUROS
+    // ==========================================
+
+    const euroFormatter = new Intl.NumberFormat(
+      "fr-FR",
+      {
+        minimumFractionDigits: 4,
+        maximumFractionDigits: 4
+      }
+    );
+
+    // ==========================================
+    // TEMPS ECOULE
+    // ==========================================
+
+    function getElapsedMilliseconds() {
+
+      if (!running) {
+        return elapsedMilliseconds;
+      }
+
+      return elapsedMilliseconds +
+        Math.max(0, performance.now() - startedAt);
+    }
+
+    // ==========================================
+    // VALIDATION DU SALAIRE
+    // ==========================================
+
+    function getValidatedRate() {
+
+      const value = Number(hourlyRate.value);
+
+      if (
+        hourlyRate.value.trim() === "" ||
+        !Number.isFinite(value) ||
+        value < 0 ||
+        value > 100000000
+      ) {
+
+        errorMessage.textContent =
+          "Entre un salaire horaire valide.";
+
+        return null;
+      }
+
+      errorMessage.textContent = "";
+
+      return value;
+    }
+
+    // ==========================================
+    // MISE A JOUR DE L'AFFICHAGE
+    // ==========================================
+
+    function updateDisplay() {
+
+      const elapsedSeconds =
+        getElapsedMilliseconds() / 1000;
+
+      // Calcul des gains
+
+      const earnedMoney =
+        activeHourlyRate * elapsedSeconds / 3600;
+
+      earningsDisplay.textContent =
+        euroFormatter.format(earnedMoney) + " €";
+
+      // Chronomètre
+
+      const totalSeconds =
+        Math.floor(elapsedSeconds);
+
+      const hours =
+        Math.floor(totalSeconds / 3600);
+
+      const minutes =
+        Math.floor((totalSeconds % 3600) / 60);
+
+      const seconds =
+        totalSeconds % 60;
+
+      const formattedTime = [
+        hours,
+        minutes,
+        seconds
+      ]
+      .map(value =>
+        String(value).padStart(2, "0")
+      )
+      .join(":");
+
+      const typeLabel =
+        salaryType.value === "net"
+          ? "Net"
+          : "Brut";
+
+      timerDisplay.textContent =
+        formattedTime + " · " + typeLabel;
+
+      // Boutons
+
+      startButton.disabled = running;
+
+      pauseButton.disabled = !running;
+
+      hourlyRate.disabled = running;
+
+      salaryMode.disabled = running;
+
+      salaryType.disabled = running;
+
+      startButton.textContent =
+        elapsedMilliseconds > 0
+          ? "▶ Reprendre"
+          : "▶ Démarrer";
+    }
+
+    // ==========================================
+    // MODE SMIC
+    // ==========================================
+
+    function updateSalaryMode() {
+
+      if (running) {
+        return;
+      }
+
+      const mode = salaryMode.value;
+
+      if (mode === "smic") {
+
+        smicInfo.hidden = false;
+
+        rateLabel.textContent =
+          "SMIC horaire (€)";
+
+        updateSmicRate();
+
+      } else {
+
+        smicInfo.hidden = true;
+
+        rateLabel.textContent =
+          "Ton salaire horaire (€)";
+
+        const value = getValidatedRate();
+
+        if (value !== null) {
+          activeHourlyRate = value;
+        }
+      }
+
+      resetTimer();
+    }
+
+    // ==========================================
+    // TAUX DU SMIC
+    // ==========================================
+
+    function updateSmicRate() {
+
+      if (salaryMode.value !== "smic") {
+        return;
+      }
+
+      const type = salaryType.value;
+
+      hourlyRate.value = SMIC[type];
+
+      activeHourlyRate = SMIC[type];
+    }
+
+    // ==========================================
+    // DEMARRER
+    // ==========================================
+
+    function startTimer() {
+
+      if (running) {
+        return;
+      }
+
+      const rate = getValidatedRate();
+
+      if (rate === null) {
+        return;
+      }
+
+      activeHourlyRate = rate;
+
+      startedAt = performance.now();
+
+      running = true;
+
+      intervalId = setInterval(
+        updateDisplay,
+        100
+      );
+
+      updateDisplay();
+    }
+
+    // ==========================================
+    // PAUSE
+    // ==========================================
+
+    function pauseTimer() {
+
+      if (!running) {
+        return;
+      }
+
+      elapsedMilliseconds =
+        getElapsedMilliseconds();
+
+      running = false;
+
+      clearInterval(intervalId);
+
+      intervalId = null;
+
+      updateDisplay();
+    }
+
+    // ==========================================
+    // REINITIALISATION
+    // ==========================================
+
+    function resetTimer() {
+
+      running = false;
+
+      clearInterval(intervalId);
+
+      intervalId = null;
+
+      elapsedMilliseconds = 0;
+
+      startedAt = 0;
+
+      const rate = getValidatedRate();
+
+      if (rate !== null) {
+        activeHourlyRate = rate;
+      }
+
+      updateDisplay();
+    }
+
+    // ==========================================
+    // EVENEMENTS
+    // ==========================================
+
+    startButton.addEventListener(
+      "click",
+      startTimer
+    );
+
+    pauseButton.addEventListener(
+      "click",
+      pauseTimer
+    );
+
+    resetButton.addEventListener(
+      "click",
+      resetTimer
+    );
+
+    salaryMode.addEventListener(
+      "change",
+      updateSalaryMode
+    );
+
+    salaryType.addEventListener(
+      "change",
+      function() {
+
+        if (salaryMode.value === "smic") {
+          updateSmicRate();
+        }
+
+        resetTimer();
+      }
+    );
+
+    hourlyRate.addEventListener(
+      "input",
+      function() {
+
+        if (!running && elapsedMilliseconds === 0) {
+
+          const rate = getValidatedRate();
+
+          if (rate !== null) {
+            activeHourlyRate = rate;
+          }
+
+          updateDisplay();
+        }
+      }
+    );
+
+    // ==========================================
+    // INITIALISATION
+    // ==========================================
+
+    updateDisplay();
+
+  </script>
+
+</body>
+</html>
